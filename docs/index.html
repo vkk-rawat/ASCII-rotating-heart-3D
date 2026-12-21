@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII rotating heart 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0a0c; overflow: hidden; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  pre, p { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  pre { margin: 0; font-size: clamp(7px, 1.9vw, 14px); color: #ff5c7a; white-space: pre; }
+  p { margin: 0 0 0.75rem; font-size: 13px; color: #8a7f84; text-align: center; }
+  kbd { font: inherit; color: #d9cfd3; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<pre id="heart" role="img" aria-label="A 3D heart drawn with ASCII characters, slowly turning"></pre>
+<p><kbd>a</kbd>/<kbd>d</kbd> X spin &minus;/+ &nbsp; <kbd>s</kbd>/<kbd>w</kbd> Y spin &minus;/+ &nbsp;&middot;&nbsp;
+  <a href="https://github.com/vkk-rawat/ASCII-rotating-heart-3D">run it in your terminal</a></p>
+<script src="heart.js"></script>
+<script>
+  const pre = document.getElementById("heart"), help = document.querySelector("p");
+  let columns = 0, rows = 0;
+
+  function fit() {
+    // Measure one character, make each line as tall as two characters are wide (like a terminal
+    // cell), and fill the window above the help line.
+    const probe = document.createElement("span");
+    probe.textContent = "M".repeat(100);
+    pre.style.lineHeight = "normal";
+    pre.textContent = "";
+    pre.appendChild(probe);
+    const cell = probe.getBoundingClientRect().width / 100;
+    pre.style.lineHeight = 2 * cell + "px";
+    columns = Math.floor(innerWidth / cell);
+    rows = Math.floor((innerHeight - help.offsetHeight - 16) / (2 * cell));
+  }
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let speedX = still ? 0 : SPIN, speedY = still ? 0 : SPIN, angleX = 0.4, angleY = -0.5, then = null;
+  addEventListener("keydown", e => {
+    const key = e.key.toLowerCase();
+    speedX += SPIN / 7 * ((key === "d") - (key === "a"));
+    speedY += SPIN / 7 * ((key === "w") - (key === "s"));
+  });
+  addEventListener("resize", fit);
+
+  function tick(now) {
+    const dt = then === null ? 0 : Math.min((now - then) / 1000, 0.1);   // no leap after a hidden tab
+    then = now;
+    angleX += speedX * dt;
+    angleY += speedY * dt;
+    pre.textContent = frame(angleX, angleY, columns, rows);
+    requestAnimationFrame(tick);
+  }
+  fit();
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
