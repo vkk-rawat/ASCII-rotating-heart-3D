@@ -37,8 +37,7 @@
     rows = Math.floor((innerHeight - help.offsetHeight - 16) / (2 * cell));
   }
 
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let speedX = still ? 0 : SPIN, speedY = still ? 0 : SPIN, angleX = 0.4, angleY = -0.5, then = null;
+  let speedX = SPIN, speedY = SPIN, angleX = 0.4, angleY = -0.5, then = null;
   addEventListener("keydown", e => {
     const key = e.key.toLowerCase();
     speedX += SPIN / 7 * ((key === "d") - (key === "a"));
